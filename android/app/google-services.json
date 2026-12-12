@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "58988484636",
+    "project_id": "treatyourskin-7894d",
+    "storage_bucket": "treatyourskin-7894d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:58988484636:android:dbb14c28ae786883d867d9",
+        "android_client_info": {
+          "package_name": "com.treatyourskin.treatyourskin_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD20HYCPRTsXRtG8satEspbF0xygUGGcag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
