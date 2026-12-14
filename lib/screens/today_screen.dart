@@ -52,7 +52,9 @@ class _TodayScreenState extends State<TodayScreen> {
     return _Data(profile, plan, rec, morning);
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() {
+        _future = _load();
+      });
 
   Future<void> _toggleDone(_Data d) async {
     final done = ScheduleService.isDone(d.profile, DateTime.now());

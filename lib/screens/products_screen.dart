@@ -10,6 +10,8 @@ import '../utils/constants.dart';
 import '../widgets/common.dart';
 import '../widgets/night_sky.dart';
 import '../widgets/product_art.dart';
+import 'my_products_section.dart';
+import '../widgets/product_info.dart';
 
 class _Data {
   final UserProfile profile;
@@ -145,16 +147,23 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<int>(
+                      showSelectedIcon: false,
                       segments: const [
-                        ButtonSegment(value: 0, label: Text('Paket untukmu')),
-                        ButtonSegment(value: 1, label: Text('Cek bentrok')),
+                        ButtonSegment(value: 0, label: Text('Punyaku')),
+                        ButtonSegment(value: 1, label: Text('Rekomendasi')),
+                        ButtonSegment(value: 2, label: Text('Bentrok')),
                       ],
                       selected: {_tab},
                       onSelectionChanged: (s) => setState(() => _tab = s.first),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (_tab == 0) ..._packageTab(d) else ..._conflictTab(d),
+                  if (_tab == 0)
+                    const MyProductsSection()
+                  else if (_tab == 1)
+                    ..._packageTab(d)
+                  else
+                    ..._conflictTab(d),
                 ],
               ),
             ),
@@ -216,7 +225,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ],
         ),
       ),
-      ...rec.items.map((p) => SoftCard(
+      ...rec.items.map((p) => GestureDetector(
+            onTap: () => showProductInfo(context, p),
+            child: SoftCard(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -235,6 +246,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       Text(p.name, style: AppText.title),
                       const SizedBox(height: 2),
                       Text(p.desc, style: AppText.muted),
+                      const Text('Ketuk untuk detail',
+                          style: TextStyle(fontSize: 12, color: AppColors.roseDark)),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
@@ -254,6 +267,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         fontWeight: FontWeight.w700, color: AppColors.roseDark, fontSize: 13)),
               ],
             ),
+          ),
           )),
       SoftCard(
         color: const Color(0xFFE3F1EA),

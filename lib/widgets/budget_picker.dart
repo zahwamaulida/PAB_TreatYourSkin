@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../utils/constants.dart';
 import 'common.dart';
 
@@ -14,6 +15,7 @@ class BudgetPicker extends StatelessWidget {
         TextField(
           controller: controller,
           keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: fieldDecoration('Budget total paket (Rp)', Icons.payments_outlined),
         ),
         const SizedBox(height: 8),

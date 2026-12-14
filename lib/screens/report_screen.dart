@@ -91,7 +91,9 @@ class _ReportScreenState extends State<ReportScreen> {
           ],
         ),
       );
-      if (mounted) setState(() => _future = _load());
+      if (mounted) setState(() {
+        _future = _load();
+      });
     } on AppException catch (e) {
       _toast(e.message);
     } finally {

@@ -70,6 +70,37 @@ class DbService {
     }
   }
 
+  // ---------- Produk milik pengguna ----------
+  static CollectionReference<Map<String, dynamic>> get _myProducts =>
+      _userDoc.collection('myProducts');
+
+  static Map<String, dynamic> _withId(QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+      {...d.data(), 'id': d.id};
+
+  static Stream<List<Map<String, dynamic>>> watchMyProducts() => _myProducts
+      .orderBy('expiry')
+      .snapshots()
+      .map((s) => s.docs.map(_withId).toList());
+
+  static Future<List<Map<String, dynamic>>> getMyProducts() async =>
+      (await _myProducts.orderBy('expiry').get()).docs.map(_withId).toList();
+
+  static Future<void> addMyProduct(String name, String type, String expiry) async {
+    try {
+      await _myProducts.add({'name': name, 'type': type, 'expiry': expiry});
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menyimpan produk', e);
+    }
+  }
+
+  static Future<void> deleteMyProduct(String id) async {
+    try {
+      await _myProducts.doc(id).delete();
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menghapus produk', e);
+    }
+  }
+
   // ---------- Produk ----------
   static Future<List<Product>> getProducts() async {
     if (_productCache != null) return _productCache!;
@@ -144,6 +175,15 @@ class DbService {
           });
         }
       }
+      // Dua produk dengan bahan aktif keras yang sama
+      for (final x in ['aha', 'bha', 'retinol']) {
+        if (selected.where((p) => p.activeIngredient == x).length > 1) {
+          found.add({
+            'ingredients': [x, x],
+            'reason': 'Jangan menumpuk dua produk dengan bahan aktif keras yang sama.',
+          });
+        }
+      }
       return found;
     } on FirebaseException catch (e) {
       throw _err('Gagal mengecek bentrok', e);
@@ -193,7 +233,7 @@ class DbService {
       return {
         'pauseUntil': ymd(pauseUntil),
         'pauseDays': pauseDays,
-        'extended': pauseStart != today,
+        'extended': base != today,
       };
     } on FirebaseException catch (e) {
       throw _err('Gagal mengirim laporan', e);

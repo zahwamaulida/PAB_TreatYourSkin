@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/user_profile.dart';
+import 'db_service.dart';
 import 'schedule_service.dart';
 
 class NotificationService {
@@ -62,6 +63,29 @@ class NotificationService {
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
         );
+      }
+
+      // Pengingat kedaluwarsa: H-30, H-7, dan hari H
+      var id = 200;
+      for (final m in await DbService.getMyProducts()) {
+        final e = DateTime.parse(m['expiry'] as String);
+        for (final before in [30, 7, 0]) {
+          final when = tz.TZDateTime(
+              tz.local, e.year, e.month, e.day - before, profile.reminderHour);
+          if (!when.isAfter(now)) continue;
+          await _plugin.zonedSchedule(
+            id++,
+            'TreatYourSkin • Cek kedaluwarsa',
+            before == 0
+                ? '${m['name']} kedaluwarsa hari ini.'
+                : '${m['name']} kedaluwarsa $before hari lagi.',
+            when,
+            _details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+          );
+        }
       }
     } catch (_) {
       // Notifikasi bersifat tambahan; kegagalan tidak boleh mengganggu aplikasi.
