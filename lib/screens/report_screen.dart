@@ -6,6 +6,7 @@ import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_exception.dart';
 import '../utils/constants.dart';
+import '../widgets/photo.dart';
 import '../widgets/common.dart';
 import '../widgets/night_sky.dart';
 import '../widgets/pause_banner.dart';
@@ -31,6 +32,7 @@ class _ReportScreenState extends State<ReportScreen> {
   String _suspect = '';
   final _note = TextEditingController();
   bool _sending = false;
+  String _photo = '';
 
   static const _sevInfo = {
     1: ['Ringan', '3 hari istirahat'],
@@ -64,6 +66,7 @@ class _ReportScreenState extends State<ReportScreen> {
         severity: _severity,
         note: _note.text.trim(),
         suspectProduct: _suspect,
+        photo: _photo,
       );
 
       // Jadwal berubah, jadi pengingat dibuat ulang
@@ -74,6 +77,7 @@ class _ReportScreenState extends State<ReportScreen> {
 
       if (!mounted) return;
       _note.clear();
+      _photo = '';
       final extended = res['extended'] == true;
 
       await showDialog(
@@ -217,6 +221,15 @@ class _ReportScreenState extends State<ReportScreen> {
                     maxLines: 3,
                     decoration: fieldDecoration('Catatan (opsional)', Icons.edit_note),
                   ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: Text(_photo.isEmpty ? 'Tambah foto kondisi kulit (opsional)' : 'Ganti foto'),
+                    onPressed: () async {
+                      final x = await pickPhoto(context);
+                      if (x != null && mounted) setState(() => _photo = x);
+                    },
+                  ),
+                  if (_photo.isNotEmpty) photoImage(_photo, 120),
                   const SizedBox(height: 14),
 
                   if (_severity == 3)
@@ -282,6 +295,8 @@ class _ReportScreenState extends State<ReportScreen> {
                                 ),
                                 if (suspect.isNotEmpty)
                                   Text('Dicurigai: $suspect', style: AppText.muted),
+                                if ((r['photo'] ?? '') != '')
+                                  photoImage(r['photo'] as String, 90),
                               ],
                             ),
                           ),

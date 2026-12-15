@@ -11,6 +11,7 @@ import '../widgets/budget_picker.dart';
 import '../widgets/common.dart';
 import '../widgets/goal_selector.dart';
 import '../widgets/logo_mark.dart';
+import '../widgets/photo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -150,6 +151,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       );
     });
+  }
+
+  Future<void> _editPhoto() async {
+    final x = await pickPhoto(context);
+    if (x == null) return;
+    try {
+      await DbService.updatePhoto(x);
+      await _load();
+      _toast('Foto profil diperbarui.');
+    } on AppException catch (e) {
+      _toast(e.message);
+    }
   }
 
   Future<void> _editName() async {
@@ -344,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             children: [
               GestureDetector(
-                onTap: _editName,
+                onTap: _editPhoto,
                 child: Stack(
                   children: [
                     Container(
@@ -359,7 +372,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           end: Alignment.bottomRight,
                         ),
                       ),
-                      child: Text(initial,
+                      child: p.photo.isNotEmpty
+                          ? ClipOval(child: photoImage(p.photo, 92))
+                          : Text(initial,
                           style: const TextStyle(
                               fontFamily: 'serif',
                               color: Colors.white,
@@ -376,14 +391,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.line),
                         ),
-                        child: const Icon(Icons.edit, size: 14, color: AppColors.roseDark),
+                        child: const Icon(Icons.photo_camera, size: 14, color: AppColors.roseDark),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-              Text(p.name, style: AppText.section),
+              TextButton.icon(
+                onPressed: _editName,
+                icon: const Icon(Icons.edit, size: 14, color: AppColors.roseDark),
+                label: Text(p.name, style: AppText.section),
+              ),
               const SizedBox(height: 2),
               Text(p.email, style: AppText.muted),
               const SizedBox(height: 10),

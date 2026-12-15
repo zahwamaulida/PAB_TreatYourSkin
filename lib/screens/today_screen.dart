@@ -56,16 +56,33 @@ class _TodayScreenState extends State<TodayScreen> {
         _future = _load();
       });
 
-  Future<void> _toggleDone(_Data d) async {
-    final done = ScheduleService.isDone(d.profile, DateTime.now());
+  Future<void> _toggleDone(bool done, {bool morning = false}) async {
     try {
-      await DbService.setDone(ymd(DateTime.now()), !done);
+      await DbService.setDone(ymd(DateTime.now()), !done, morning: morning);
       _reload();
     } on AppException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
+  }
+
+  Widget _doneButton(String waktu, bool done, VoidCallback onPressed) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        icon: Icon(done ? Icons.check_circle : Icons.check_circle_outline),
+        label: Text(done
+            ? 'Rutinitas $waktu sudah selesai'
+            : 'Tandai rutinitas $waktu selesai'),
+        style: FilledButton.styleFrom(
+          backgroundColor: done ? AppColors.sageDark : AppColors.roseDark,
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+      ),
+    );
   }
 
   @override
@@ -93,6 +110,7 @@ class _TodayScreenState extends State<TodayScreen> {
     final p = d.profile;
     final plan = d.plan;
     final done = ScheduleService.isDone(p, DateTime.now());
+    final morningDone = p.morningDates.contains(ymd(DateTime.now()));
     final firstName = p.name.trim().isEmpty ? '' : p.name.trim().split(' ').first;
     final top = MediaQuery.of(context).padding.top;
 
@@ -152,6 +170,21 @@ class _TodayScreenState extends State<TodayScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (PauseBanner.isActive(p)) PauseBanner(profile: p),
+
+              // ---------- Rutinitas pagi ----------
+              const SectionTitle('Rutinitas pagi'),
+              SoftCard(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < d.morning.length; i++)
+                      _stepTile(i + 1, d.morning[i], d.rec.byType[d.morning[i].type]),
+                  ],
+                ),
+              ),
+
+              _doneButton('pagi', morningDone,
+                  () => _toggleDone(morningDone, morning: true)),
+              const SizedBox(height: 16),
 
               // ---------- Kartu malam ini ----------
               SoftCard(
@@ -217,19 +250,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   ],
                 ),
               ),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _toggleDone(d),
-                  icon: Icon(done ? Icons.check_circle : Icons.check_circle_outline),
-                  label: Text(done ? 'Sudah dilakukan hari ini' : 'Tandai rutinitas malam selesai'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: done ? AppColors.sageDark : AppColors.roseDark,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                ),
-              ),
+              _doneButton('malam', done, () => _toggleDone(done)),
               const SizedBox(height: 16),
 
               // ---------- Jadwal ----------
@@ -289,17 +310,6 @@ class _TodayScreenState extends State<TodayScreen> {
                       ),
                     );
                   }).toList(),
-                ),
-              ),
-
-              // ---------- Rutinitas pagi ----------
-              const SectionTitle('Rutinitas pagi'),
-              SoftCard(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < d.morning.length; i++)
-                      _stepTile(i + 1, d.morning[i], d.rec.byType[d.morning[i].type]),
-                  ],
                 ),
               ),
 

@@ -58,15 +58,24 @@ class DbService {
   }
 
   // ---------- Pencatatan rutinitas ----------
-  static Future<void> setDone(String date, bool done) async {
+  static Future<void> setDone(String date, bool done,
+      {bool morning = false}) async {
     try {
       await _userDoc.update({
-        'doneDates': done
+        morning ? 'morningDates' : 'doneDates': done
             ? FieldValue.arrayUnion([date])
             : FieldValue.arrayRemove([date]),
       });
     } on FirebaseException catch (e) {
       throw _err('Gagal menyimpan catatan', e);
+    }
+  }
+
+  static Future<void> updatePhoto(String photo) async {
+    try {
+      await _userDoc.update({'photo': photo});
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menyimpan foto', e);
     }
   }
 
@@ -85,9 +94,10 @@ class DbService {
   static Future<List<Map<String, dynamic>>> getMyProducts() async =>
       (await _myProducts.orderBy('expiry').get()).docs.map(_withId).toList();
 
-  static Future<void> addMyProduct(String name, String type, String expiry) async {
+  static Future<void> addMyProduct(String name, String type, String expiry,
+      [String photo = '']) async {
     try {
-      await _myProducts.add({'name': name, 'type': type, 'expiry': expiry});
+      await _myProducts.add({'name': name, 'type': type, 'expiry': expiry, 'photo': photo});
     } on FirebaseException catch (e) {
       throw _err('Gagal menyimpan produk', e);
     }
@@ -196,6 +206,7 @@ class DbService {
     required int severity,
     String? note,
     String? suspectProduct,
+    String photo = '',
   }) async {
     try {
       final profile = await getProfile();
@@ -225,6 +236,7 @@ class DbService {
         'symptom': symptom,
         'severity': severity,
         'note': note ?? '',
+        'photo': photo,
         'suspectProduct': suspectProduct ?? '',
         'pauseDays': pauseDays,
         'createdAt': FieldValue.serverTimestamp(),

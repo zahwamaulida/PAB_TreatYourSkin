@@ -7,6 +7,7 @@ import '../utils/app_exception.dart';
 import '../utils/constants.dart';
 import '../utils/date_helper.dart';
 import '../widgets/common.dart';
+import '../widgets/photo.dart';
 import '../widgets/product_art.dart';
 
 /// Daftar skincare milik pengguna beserta tanggal kedaluwarsanya.
@@ -35,6 +36,7 @@ class _MyProductsSectionState extends State<MyProductsSection> {
     final name = TextEditingController();
     var type = 'cleanser';
     DateTime? expiry;
+    var photo = '';
 
     final ok = await showDialog<bool>(
       context: context,
@@ -58,7 +60,15 @@ class _MyProductsSectionState extends State<MyProductsSection> {
                       .toList(),
                   onChanged: (v) => setDialog(() => type = v!),
                 ),
-                const SizedBox(height: 8),
+                if (photo.isNotEmpty) photoImage(photo, 90),
+                TextButton.icon(
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(photo.isEmpty ? 'Tambah foto' : 'Ganti foto'),
+                  onPressed: () async {
+                    final x = await pickPhoto(ctx);
+                    if (x != null && ctx.mounted) setDialog(() => photo = x);
+                  },
+                ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.event),
                   label: Text(expiry == null
@@ -92,7 +102,7 @@ class _MyProductsSectionState extends State<MyProductsSection> {
     if (ok != true) return;
 
     try {
-      await DbService.addMyProduct(name.text.trim(), type, ymd(expiry!));
+      await DbService.addMyProduct(name.text.trim(), type, ymd(expiry!), photo);
       await _refreshReminders();
       final left = _daysLeft(ymd(expiry!));
       if (left <= 30) {
@@ -162,7 +172,9 @@ class _MyProductsSectionState extends State<MyProductsSection> {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    ProductArt(type: m['type'] as String, size: 50),
+                    (m['photo'] ?? '') != ''
+                        ? photoImage(m['photo'] as String, 50)
+                        : ProductArt(type: m['type'] as String, size: 50),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

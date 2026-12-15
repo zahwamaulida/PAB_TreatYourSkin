@@ -8,6 +8,9 @@ class UserProfile {
   final String? pauseStart; // yyyy-MM-dd atau null
   final List<String> doneDates; // tanggal rutinitas malam yang sudah ditandai selesai
   final int reminderHour; // jam pengingat harian (WIB)
+  final List<String> morningDates; // tanggal rutinitas pagi selesai
+
+  final String photo; // foto profil (base64)
 
   UserProfile({
     required this.name,
@@ -19,6 +22,8 @@ class UserProfile {
     required this.pauseStart,
     required this.doneDates,
     required this.reminderHour,
+    this.morningDates = const [],
+    this.photo = '',
   });
 
   factory UserProfile.fromMap(Map<String, dynamic> m) => UserProfile(
@@ -30,6 +35,8 @@ class UserProfile {
         pauseUntil: m['pauseUntil'] as String?,
         pauseStart: m['pauseStart'] as String?,
         doneDates: List<String>.from((m['doneDates'] ?? const []) as List),
+        photo: (m['photo'] ?? '') as String,
         reminderHour: ((m['reminderHour'] ?? 20) as num).toInt(),
+        morningDates: List<String>.from((m['morningDates'] ?? const []) as List),
       );
 }
