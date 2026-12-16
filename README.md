@@ -7,12 +7,10 @@ Aplikasi pelacak rutinitas *skin cycling* 4 malam, dibuat dengan Flutter dan Fir
 - **Daftar dan masuk** dengan email dan kata sandi.
 - **Jadwal skin cycling**: eksfoliasi, retinol, lalu dua malam pemulihan.
 - **Rutinitas pagi dan malam** dengan tombol selesai masing-masing.
-- **Produk yang kupunya**: pengguna mencentang produk yang sudah dimiliki, lalu langkah yang produknya belum ada ditandai "Belum punya" (jadwal tidak berubah).
 - **Rekomendasi produk** sesuai target kulit dan budget, lengkap dengan detail cara pakai.
 - **Cek bentrok** bahan aktif.
 - **Punyaku**: catat skincare milik sendiri beserta foto dan tanggal kedaluwarsanya.
 - **Wishlist**: simpan produk incaran, lalu pindahkan ke Punyaku saat sudah dibeli.
-- **Foto**: profil, produk Punyaku, wishlist, dan kondisi kulit saat cuti darurat.
 - **Pengingat**: rutinitas harian (jam dapat diatur), kedaluwarsa (H-30, H-7, hari H), dan wishlist tiap Minggu.
 - **Cuti darurat** untuk menjeda bahan aktif saat kulit bermasalah.
 
