@@ -79,6 +79,42 @@ class DbService {
     }
   }
 
+  static Future<void> updateOwned(List<String> owned) async {
+    try {
+      await _userDoc.update({'owned': owned});
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menyimpan', e);
+    }
+  }
+
+  // ---------- Wishlist ----------
+  static CollectionReference<Map<String, dynamic>> get _wishlist =>
+      _userDoc.collection('wishlist');
+
+  static Stream<List<Map<String, dynamic>>> watchWishlist() => _wishlist
+      .snapshots()
+      .map((s) => s.docs.map(_withId).toList()
+        ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String)));
+
+  static Future<List<Map<String, dynamic>>> getWishlist() async =>
+      (await _wishlist.get()).docs.map(_withId).toList();
+
+  static Future<void> addWishlist(String name, String note, String photo) async {
+    try {
+      await _wishlist.add({'name': name, 'note': note, 'photo': photo});
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menyimpan wishlist', e);
+    }
+  }
+
+  static Future<void> deleteWishlist(String id) async {
+    try {
+      await _wishlist.doc(id).delete();
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menghapus wishlist', e);
+    }
+  }
+
   // ---------- Produk milik pengguna ----------
   static CollectionReference<Map<String, dynamic>> get _myProducts =>
       _userDoc.collection('myProducts');

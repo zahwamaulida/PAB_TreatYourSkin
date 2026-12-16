@@ -87,6 +87,26 @@ class NotificationService {
           );
         }
       }
+
+      // Pengingat wishlist tiap Minggu pukul 10.00
+      final wish = await DbService.getWishlist();
+      if (wish.isNotEmpty) {
+        var w = tz.TZDateTime(tz.local, now.year, now.month, now.day, 10);
+        while (w.weekday != DateTime.sunday || !w.isAfter(now)) {
+          w = w.add(const Duration(days: 1));
+        }
+        await _plugin.zonedSchedule(
+          300,
+          'TreatYourSkin • Wishlist',
+          'Ada ${wish.length} produk di wishlist-mu. Sudah waktunya beli?',
+          w,
+          _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        );
+      }
     } catch (_) {
       // Notifikasi bersifat tambahan; kegagalan tidak boleh mengganggu aplikasi.
     }

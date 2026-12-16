@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/product.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/db_service.dart';
@@ -11,6 +12,7 @@ import '../widgets/budget_picker.dart';
 import '../widgets/common.dart';
 import '../widgets/goal_selector.dart';
 import '../widgets/logo_mark.dart';
+import '../widgets/owned_picker.dart';
 import '../widgets/photo.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -151,6 +153,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       );
     });
+  }
+
+  Future<void> _editOwned() async {
+    final r = await showOwnedDialog(context, _profile!.owned ?? const []);
+    if (r == null) return;
+    try {
+      await DbService.updateOwned(r);
+      await _load();
+    } on AppException catch (e) {
+      _toast(e.message);
+    }
   }
 
   Future<void> _editPhoto() async {
@@ -450,6 +463,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: 'Jam pengingat malam',
               value: '${p.reminderHour}.00 WIB',
               onTap: _editHour),
+          _tile(
+              icon: Icons.checklist,
+              title: 'Produk yang kupunya',
+              value: '${(p.owned ?? const []).length} dari ${Product.typeLabels.length} jenis',
+              onTap: _editOwned),
         ]),
 
         // ---------- Lainnya ----------

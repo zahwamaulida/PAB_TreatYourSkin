@@ -12,6 +12,7 @@ import '../utils/date_helper.dart';
 import '../widgets/common.dart';
 import '../widgets/logo_mark.dart';
 import '../widgets/night_sky.dart';
+import '../widgets/owned_picker.dart';
 import '../widgets/pause_banner.dart';
 import '../widgets/product_art.dart';
 
@@ -32,6 +33,7 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late Future<_Data> _future;
+  bool _asking = false;
 
   @override
   void initState() {
@@ -55,6 +57,19 @@ class _TodayScreenState extends State<TodayScreen> {
   void _reload() => setState(() {
         _future = _load();
       });
+
+  Future<void> _askOwned(UserProfile p) async {
+    final r = await showOwnedDialog(context, p.owned ?? const [], dismissible: false);
+    if (r == null) return;
+    try {
+      await DbService.updateOwned(r);
+      _reload();
+    } on AppException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
 
   Future<void> _toggleDone(bool done, {bool morning = false}) async {
     try {
@@ -111,6 +126,17 @@ class _TodayScreenState extends State<TodayScreen> {
     final plan = d.plan;
     final done = ScheduleService.isDone(p, DateTime.now());
     final morningDone = p.morningDates.contains(ymd(DateTime.now()));
+    if (p.owned == null && !_asking) {
+      _asking = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted) await _askOwned(p);
+        _asking = false;
+      });
+    }
+    final missing = p.owned == null
+        ? <String>[]
+        : Product.typeLabels.keys.where((k) => !p.owned!.contains(k)).toList();
+    bool lacks(RoutineStep s) => s.type != null && missing.contains(s.type);
     final firstName = p.name.trim().isEmpty ? '' : p.name.trim().split(' ').first;
     final top = MediaQuery.of(context).padding.top;
 
@@ -171,13 +197,31 @@ class _TodayScreenState extends State<TodayScreen> {
             children: [
               if (PauseBanner.isActive(p)) PauseBanner(profile: p),
 
+              if (missing.isNotEmpty)
+                SoftCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.shopping_bag_outlined, color: AppColors.roseDark),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Yang perlu kamu beli: ${missing.map((k) => Product.typeLabels[k]).join(', ')}. '
+                          'Lihat saran produknya di tab Produk.',
+                          style: AppText.body,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
               // ---------- Rutinitas pagi ----------
               const SectionTitle('Rutinitas pagi'),
               SoftCard(
                 child: Column(
                   children: [
                     for (var i = 0; i < d.morning.length; i++)
-                      _stepTile(i + 1, d.morning[i], d.rec.byType[d.morning[i].type]),
+                      _stepTile(i + 1, d.morning[i], d.rec.byType[d.morning[i].type],
+                          lacks(d.morning[i])),
                   ],
                 ),
               ),
@@ -238,7 +282,8 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Column(
                   children: [
                     for (var i = 0; i < plan.steps.length; i++)
-                      _stepTile(i + 1, plan.steps[i], d.rec.byType[plan.steps[i].type]),
+                      _stepTile(i + 1, plan.steps[i], d.rec.byType[plan.steps[i].type],
+                          lacks(plan.steps[i])),
                     if (!d.rec.withinBudget)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -468,7 +513,7 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Widget _stepTile(int no, RoutineStep s, Product? product) {
+  Widget _stepTile(int no, RoutineStep s, Product? product, [bool missing = false]) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
@@ -487,6 +532,10 @@ class _TodayScreenState extends State<TodayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(s.title, style: AppText.title),
+                if (missing)
+                  const Text('Belum punya',
+                      style: TextStyle(
+                          color: Colors.red, fontWeight: FontWeight.w700, fontSize: 12)),
                 if (product != null)
                   Text(product.name,
                       style: const TextStyle(

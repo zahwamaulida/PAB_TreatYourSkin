@@ -8,6 +8,7 @@ import '../utils/constants.dart';
 import '../utils/date_helper.dart';
 import '../widgets/common.dart';
 import '../widgets/photo.dart';
+import 'wishlist_section.dart';
 import '../widgets/product_art.dart';
 
 /// Daftar skincare milik pengguna beserta tanggal kedaluwarsanya.
@@ -32,11 +33,11 @@ class _MyProductsSectionState extends State<MyProductsSection> {
   Future<void> _refreshReminders() async =>
       NotificationService.rescheduleAll(await DbService.getProfile());
 
-  Future<void> _add() async {
-    final name = TextEditingController();
+  Future<bool> _add({String presetName = '', String presetPhoto = ''}) async {
+    final name = TextEditingController(text: presetName);
     var type = 'cleanser';
     DateTime? expiry;
-    var photo = '';
+    var photo = presetPhoto;
 
     final ok = await showDialog<bool>(
       context: context,
@@ -99,7 +100,7 @@ class _MyProductsSectionState extends State<MyProductsSection> {
         ),
       ),
     );
-    if (ok != true) return;
+    if (ok != true) return false;
 
     try {
       await DbService.addMyProduct(name.text.trim(), type, ymd(expiry!), photo);
@@ -109,8 +110,10 @@ class _MyProductsSectionState extends State<MyProductsSection> {
         await NotificationService.showNow(102, 'Cek kedaluwarsa',
             '${name.text.trim()}: ${_status(left)}.');
       }
+      return true;
     } on AppException catch (e) {
       _toast(e.message);
+      return false;
     }
   }
 
@@ -205,6 +208,10 @@ class _MyProductsSectionState extends State<MyProductsSection> {
                 label: const Text('Tambah produk'),
                 style: FilledButton.styleFrom(backgroundColor: AppColors.roseDark),
               ),
+            ),
+            const SizedBox(height: 8),
+            WishlistSection(
+              onBought: (name, photo) => _add(presetName: name, presetPhoto: photo),
             ),
           ],
         );
