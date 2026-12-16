@@ -11,6 +11,7 @@ class UserProfile {
   final List<String> morningDates; // tanggal rutinitas pagi selesai
 
   final String photo; // foto profil (base64)
+  final String? skinType; // normal | berminyak | kering | kombinasi | sensitif; null = belum ditanya
   final List<String>? owned; // jenis produk yang dimiliki; null = belum ditanya
 
   UserProfile({
@@ -26,6 +27,7 @@ class UserProfile {
     this.morningDates = const [],
     this.photo = '',
     this.owned,
+    this.skinType,
   });
 
   factory UserProfile.fromMap(Map<String, dynamic> m) => UserProfile(
@@ -38,6 +40,7 @@ class UserProfile {
         pauseStart: m['pauseStart'] as String?,
         doneDates: List<String>.from((m['doneDates'] ?? const []) as List),
         photo: (m['photo'] ?? '') as String,
+        skinType: m['skinType'] as String?,
         owned: m['owned'] == null ? null : List<String>.from(m['owned'] as List),
         reminderHour: ((m['reminderHour'] ?? 20) as num).toInt(),
         morningDates: List<String>.from((m['morningDates'] ?? const []) as List),

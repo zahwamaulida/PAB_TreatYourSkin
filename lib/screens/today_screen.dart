@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/logo_mark.dart';
 import '../widgets/night_sky.dart';
 import '../widgets/owned_picker.dart';
+import '../widgets/skin_type_picker.dart';
 import '../widgets/pause_banner.dart';
 import '../widgets/product_art.dart';
 
@@ -58,11 +59,17 @@ class _TodayScreenState extends State<TodayScreen> {
         _future = _load();
       });
 
-  Future<void> _askOwned(UserProfile p) async {
-    final r = await showOwnedDialog(context, p.owned ?? const [], dismissible: false);
-    if (r == null) return;
+  Future<void> _askOnboarding(UserProfile p) async {
     try {
-      await DbService.updateOwned(r);
+      if (p.skinType == null) {
+        final type = await showSkinTypeFlow(context, dismissible: false);
+        if (type == null) return;
+        await DbService.updateSkinType(type);
+      }
+      if (p.owned == null && mounted) {
+        final r = await showOwnedDialog(context, const [], dismissible: false);
+        if (r != null) await DbService.updateOwned(r);
+      }
       _reload();
     } on AppException catch (e) {
       if (mounted) {
@@ -126,10 +133,10 @@ class _TodayScreenState extends State<TodayScreen> {
     final plan = d.plan;
     final done = ScheduleService.isDone(p, DateTime.now());
     final morningDone = p.morningDates.contains(ymd(DateTime.now()));
-    if (p.owned == null && !_asking) {
+    if ((p.skinType == null || p.owned == null) && !_asking) {
       _asking = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (mounted) await _askOwned(p);
+        if (mounted) await _askOnboarding(p);
         _asking = false;
       });
     }
@@ -197,6 +204,23 @@ class _TodayScreenState extends State<TodayScreen> {
             children: [
               if (PauseBanner.isActive(p)) PauseBanner(profile: p),
 
+              if (p.skinType == 'sensitif' || p.skinType == 'kering')
+                SoftCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.spa_outlined, color: AppColors.sageDark),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Kulit ${skinTypeLabels[p.skinType]!.toLowerCase()}: produk bahan aktif yang disarankan '
+                          'dipilih yang lebih lembut. Coba dulu di area kecil (patch test) dan '
+                          'hentikan jika perih atau memerah.',
+                          style: AppText.body,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (missing.isNotEmpty)
                 SoftCard(
                   child: Row(

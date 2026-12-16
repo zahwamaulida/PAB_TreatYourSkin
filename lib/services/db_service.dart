@@ -79,6 +79,14 @@ class DbService {
     }
   }
 
+  static Future<void> updateSkinType(String type) async {
+    try {
+      await _userDoc.update({'skinType': type});
+    } on FirebaseException catch (e) {
+      throw _err('Gagal menyimpan', e);
+    }
+  }
+
   static Future<void> updateOwned(List<String> owned) async {
     try {
       await _userDoc.update({'owned': owned});

@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/goal_selector.dart';
 import '../widgets/logo_mark.dart';
 import '../widgets/owned_picker.dart';
+import '../widgets/skin_type_picker.dart';
 import '../widgets/photo.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -153,6 +154,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       );
     });
+  }
+
+  Future<void> _editSkinType() async {
+    final t = await showSkinTypeFlow(context, current: _profile!.skinType);
+    if (t == null) return;
+    try {
+      await DbService.updateSkinType(t);
+      await _load();
+    } on AppException catch (e) {
+      _toast(e.message);
+    }
   }
 
   Future<void> _editOwned() async {
@@ -463,6 +475,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: 'Jam pengingat malam',
               value: '${p.reminderHour}.00 WIB',
               onTap: _editHour),
+          _tile(
+              icon: Icons.face_retouching_natural,
+              title: 'Tipe kulit',
+              value: skinTypeLabels[p.skinType] ?? 'Belum diisi',
+              onTap: _editSkinType),
           _tile(
               icon: Icons.checklist,
               title: 'Produk yang kupunya',
